@@ -1,0 +1,35 @@
+name: Compilar Executável TexasFarm
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Clonar repositório
+      uses: actions/checkout@v4
+
+    - name: Configurar Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Instalar bibliotecas
+      run: |
+        python -m pip install --upgrade pip
+        pip install customtkinter pandas openpyxl pyinstaller
+
+    - name: Compilar EXE com PyInstaller
+      run: |
+        python -m PyInstaller --noconfirm --onedir --windowed --collect-all customtkinter --name "ERP_TexasFarm" main.py
+
+    - name: Enviar artefato otimizado
+      uses: actions/upload-artifact@v4
+      with:
+        name: Sistema_TexasFarm_EXE
+        path: dist/ERP_TexasFarm/
+        retention-days: 2
